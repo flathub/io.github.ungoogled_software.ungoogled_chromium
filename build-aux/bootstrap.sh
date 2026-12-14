@@ -1,8 +1,5 @@
 #!/bin/bash -ex
 
-# Needed to build GN itself.
-. /usr/lib/sdk/llvm22/enable.sh
-
 # GN will use these variables to configure its own build, but they introduce
 # compat issues w/ Clang and aren't used by Chromium itself anyway, so just
 # unset them here.
@@ -46,6 +43,13 @@ ln -sf /app/lib/sdk/esbuild/bin/esbuild \
 
 mkdir -p third_party/gperf/cipd/bin
 ln -sf /usr/bin/gperf third_party/gperf/cipd/bin/
+
+# GN wants to download the Chromium LLVM toolchain, so make sure it's in
+# position and then cut out the download steps.
+ln -srf third_party/llvm-build/Release+Asserts tools/gn/clang
+# XXX: this should be a patch instead
+sed -i '/\binstall(/d' tools/gn/build/gen.py
+sed -i '/\bsysroot = cipd_dir/d' tools/gn/build/pinned.py
 
 # Keep the default VA-API support on x86_64 and use V4L2 on aarch64.
 arch_args=
